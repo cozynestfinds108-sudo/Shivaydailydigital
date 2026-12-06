@@ -1,0 +1,1432 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChromaCalc — Vibrant Scientific Calculator & Utility Suite</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      /* Default Theme: Aurora */
+      --bg-grad-1: #090d16;
+      --bg-grad-2: #0f172a;
+      --orb-1: rgba(16, 185, 129, 0.32);
+      --orb-2: rgba(59, 130, 246, 0.28);
+      --orb-3: rgba(168, 85, 247, 0.24);
+      --accent-1: #10b981;
+      --accent-2: #3b82f6;
+      --accent-glow: rgba(16, 185, 129, 0.45);
+      --op-bg: rgba(59, 130, 246, 0.22);
+      --op-border: rgba(96, 165, 250, 0.45);
+      --op-text: #93c5fd;
+      --sci-bg: rgba(168, 85, 247, 0.16);
+      --sci-border: rgba(192, 132, 252, 0.32);
+      --sci-text: #d8b4fe;
+      --eq-grad: linear-gradient(135deg, #10b981 0%, #06b6d4 50%, #3b82f6 100%);
+    }
+
+    body[data-theme="sunset"] {
+      --bg-grad-1: #16090d;
+      --bg-grad-2: #231018;
+      --orb-1: rgba(244, 63, 94, 0.34);
+      --orb-2: rgba(245, 158, 11, 0.28);
+      --orb-3: rgba(236, 72, 153, 0.25);
+      --accent-1: #f43f5e;
+      --accent-2: #f59e0b;
+      --accent-glow: rgba(244, 63, 94, 0.45);
+      --op-bg: rgba(245, 158, 11, 0.22);
+      --op-border: rgba(251, 191, 36, 0.45);
+      --op-text: #fcd34d;
+      --sci-bg: rgba(244, 63, 94, 0.16);
+      --sci-border: rgba(251, 113, 133, 0.32);
+      --sci-text: #fda4af;
+      --eq-grad: linear-gradient(135deg, #f43f5e 0%, #f97316 55%, #f59e0b 100%);
+    }
+
+    body[data-theme="cyber"] {
+      --bg-grad-1: #070514;
+      --bg-grad-2: #110c2e;
+      --orb-1: rgba(6, 182, 212, 0.35);
+      --orb-2: rgba(217, 70, 239, 0.30);
+      --orb-3: rgba(99, 102, 241, 0.26);
+      --accent-1: #06b6d4;
+      --accent-2: #d946ef;
+      --accent-glow: rgba(6, 182, 212, 0.48);
+      --op-bg: rgba(217, 70, 239, 0.22);
+      --op-border: rgba(232, 121, 249, 0.48);
+      --op-text: #f0abfc;
+      --sci-bg: rgba(6, 182, 212, 0.16);
+      --sci-border: rgba(34, 211, 238, 0.35);
+      --sci-text: #67e8f9;
+      --eq-grad: linear-gradient(135deg, #06b6d4 0%, #6366f1 50%, #d946ef 100%);
+    }
+
+    body[data-theme="candy"] {
+      --bg-grad-1: #13091f;
+      --bg-grad-2: #1f1135;
+      --orb-1: rgba(236, 72, 153, 0.34);
+      --orb-2: rgba(139, 92, 246, 0.32);
+      --orb-3: rgba(20, 184, 166, 0.24);
+      --accent-1: #ec4899;
+      --accent-2: #8b5cf6;
+      --accent-glow: rgba(236, 72, 153, 0.45);
+      --op-bg: rgba(139, 92, 246, 0.24);
+      --op-border: rgba(167, 139, 250, 0.48);
+      --op-text: #c4b5fd;
+      --sci-bg: rgba(20, 184, 166, 0.16);
+      --sci-border: rgba(45, 212, 191, 0.35);
+      --sci-text: #5eead4;
+      --eq-grad: linear-gradient(135deg, #ec4899 0%, #8b5cf6 55%, #14b8a6 100%);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: radial-gradient(circle at top left, var(--bg-grad-2), var(--bg-grad-1) 70%);
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background 0.4s ease;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Ambient Glowing Orbs */
+    .ambient-orb {
+      position: fixed;
+      border-radius: 9999px;
+      filter: blur(90px);
+      pointer-events: none;
+      z-index: 0;
+      transition: background 0.5s ease;
+    }
+
+    /* Glassmorphism Panels */
+    .glass-card {
+      background: rgba(15, 23, 42, 0.62);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      box-shadow: 0 24px 60px -15px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .display-well {
+      background: rgba(6, 10, 20, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: inset 0 4px 20px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Calculator Keys */
+    .calc-key {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 1rem;
+      font-weight: 600;
+      user-select: none;
+      cursor: pointer;
+      transition: transform 0.1s cubic-bezier(0.22, 1, 0.36, 1), background 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+
+    .calc-key:hover {
+      transform: translateY(-1.5px);
+    }
+
+    .calc-key:active,
+    .calc-key.key-pressed {
+      transform: scale(0.94);
+    }
+
+    /* Number Key */
+    .key-num {
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #f8fafc;
+    }
+    .key-num:hover {
+      background: rgba(255, 255, 255, 0.11);
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    /* Operator Key */
+    .key-op {
+      background: var(--op-bg);
+      border: 1px solid var(--op-border);
+      color: var(--op-text);
+    }
+    .key-op:hover {
+      filter: brightness(1.18);
+      box-shadow: 0 6px 18px -4px var(--op-bg);
+    }
+
+    /* Scientific Key */
+    .key-sci {
+      background: var(--sci-bg);
+      border: 1px solid var(--sci-border);
+      color: var(--sci-text);
+      font-size: 0.82rem;
+    }
+    .key-sci:hover {
+      filter: brightness(1.18);
+    }
+
+    /* Clear / Danger Key */
+    .key-clear {
+      background: rgba(244, 63, 94, 0.2);
+      border: 1px solid rgba(251, 113, 133, 0.42);
+      color: #fda4af;
+    }
+    .key-clear:hover {
+      background: rgba(244, 63, 94, 0.32);
+    }
+
+    /* Equals Key */
+    .key-eq {
+      background: var(--eq-grad);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #ffffff;
+      font-weight: 800;
+      box-shadow: 0 10px 25px -5px var(--accent-glow);
+    }
+    .key-eq:hover {
+      filter: brightness(1.1);
+      box-shadow: 0 14px 30px -4px var(--accent-glow);
+    }
+
+    /* Memory Pills */
+    .mem-pill {
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #cbd5e1;
+      transition: all 0.15s ease;
+    }
+    .mem-pill:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+    }
+
+    /* Custom Scrollbar */
+    .custom-scroll::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 9999px;
+    }
+
+    .accent-pill {
+      background: var(--eq-grad);
+    }
+  </style>
+</head>
+<body data-theme="aurora" class="relative flex flex-col justify-between">
+
+  <!-- Ambient Colored Orbs -->
+  <div class="ambient-orb w-80 h-80 -top-20 -left-20" style="background: var(--orb-1);"></div>
+  <div class="ambient-orb w-96 h-96 top-1/3 -right-24" style="background: var(--orb-2);"></div>
+  <div class="ambient-orb w-80 h-80 -bottom-24 left-1/4" style="background: var(--orb-3);"></div>
+
+  <!-- Toast Banner -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full glass-card text-xs font-semibold text-white shadow-2xl opacity-0 pointer-events-none transition-all duration-300 translate-y-2">
+    Copied to clipboard
+  </div>
+
+  <!-- Top Header -->
+  <header class="relative z-20 max-w-6xl w-full mx-auto px-4 pt-4 pb-2 flex flex-wrap items-center justify-between gap-3">
+    <!-- Brand -->
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-2xl accent-pill flex items-center justify-center text-white font-extrabold text-xl shadow-lg" style="box-shadow: 0 8px 20px var(--accent-glow);">
+        ∑
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">ChromaCalc</h1>
+          <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/10 text-white/80 border border-white/15">Pro Suite</span>
+        </div>
+        <p class="text-xs text-slate-400 hidden sm:block">Scientific Engine • Unit Converter • GST & Discount</p>
+      </div>
+    </div>
+
+    <!-- Theme Switcher & Audio Toggle -->
+    <div class="flex items-center gap-2 sm:gap-3">
+      <!-- Colorful Theme Selector -->
+      <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-2xl glass-card" title="Switch Color Theme">
+        <span class="text-[11px] font-semibold text-slate-400 hidden md:inline mr-1">Theme</span>
+        <button data-set-theme="aurora" aria-label="Aurora Theme" class="theme-dot w-5 h-5 rounded-full bg-gradient-to-tr from-emerald-400 to-blue-500 ring-2 ring-white scale-110 transition cursor-pointer"></button>
+        <button data-set-theme="sunset" aria-label="Sunset Theme" class="theme-dot w-5 h-5 rounded-full bg-gradient-to-tr from-rose-500 to-amber-400 opacity-75 hover:opacity-100 transition cursor-pointer"></button>
+        <button data-set-theme="cyber" aria-label="Cyber Theme" class="theme-dot w-5 h-5 rounded-full bg-gradient-to-tr from-cyan-400 to-fuchsia-500 opacity-75 hover:opacity-100 transition cursor-pointer"></button>
+        <button data-set-theme="candy" aria-label="Candy Theme" class="theme-dot w-5 h-5 rounded-full bg-gradient-to-tr from-pink-500 to-violet-500 opacity-75 hover:opacity-100 transition cursor-pointer"></button>
+      </div>
+
+      <!-- Sound Toggle -->
+      <button id="soundBtn" type="button" title="Toggle Key Click Sound" class="p-2.5 rounded-2xl glass-card text-slate-200 hover:text-white transition cursor-pointer flex items-center gap-1.5 text-xs font-semibold">
+        <span id="soundIcon">🔊</span>
+        <span class="hidden sm:inline" id="soundLabel">Sound</span>
+      </button>
+
+      <!-- Mobile History Drawer Button -->
+      <button id="mobileHistoryBtn" type="button" class="lg:hidden p-2.5 rounded-2xl glass-card text-slate-200 hover:text-white transition cursor-pointer flex items-center gap-1.5 text-xs font-semibold">
+        <span>🕒</span>
+        <span>History</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="relative z-10 flex-1 max-w-6xl w-full mx-auto px-4 py-3 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+    <!-- Left / Main Tool Card (7 columns on desktop) -->
+    <section class="lg:col-span-7 glass-card rounded-3xl p-4 sm:p-5 flex flex-col gap-4">
+
+      <!-- Top Navigation Tabs: Calculator | Unit Converter | GST & % -->
+      <div class="grid grid-cols-3 gap-1.5 p-1.5 rounded-2xl bg-slate-950/60 border border-white/10">
+        <button data-tab="calc" class="main-tab py-2 px-3 rounded-xl text-xs sm:text-sm font-bold text-white accent-pill shadow transition cursor-pointer flex items-center justify-center gap-1.5">
+          <span>🧮</span>
+          <span>Calculator</span>
+        </button>
+        <button data-tab="units" class="main-tab py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition cursor-pointer flex items-center justify-center gap-1.5">
+          <span>📏</span>
+          <span>Units</span>
+        </button>
+        <button data-tab="gst" class="main-tab py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition cursor-pointer flex items-center justify-center gap-1.5">
+          <span>🏷️</span>
+          <span>GST & %</span>
+        </button>
+      </div>
+
+      <!-- =========================================================
+           TAB 1: STANDARD & SCIENTIFIC CALCULATOR
+           ========================================================= -->
+      <div id="tab-calc" class="flex flex-col gap-3.5">
+
+        <!-- Sub-Toolbar: Standard/Scientific Toggle, DEG/RAD, Memory Indicator -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="inline-flex rounded-xl bg-slate-950/60 p-1 border border-white/10">
+            <button id="modeStdBtn" type="button" class="px-3 py-1 rounded-lg text-xs font-bold bg-white/15 text-white transition cursor-pointer">
+              Standard
+            </button>
+            <button id="modeSciBtn" type="button" class="px-3 py-1 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition cursor-pointer">
+              Scientific
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <!-- DEG / RAD Toggle -->
+            <button id="angleToggleBtn" type="button" class="px-2.5 py-1 rounded-xl text-xs font-bold mono bg-white/10 hover:bg-white/15 border border-white/15 text-slate-200 transition cursor-pointer">
+              DEG
+            </button>
+
+            <!-- Memory Active Badge -->
+            <span id="memoryBadge" class="hidden px-2.5 py-1 rounded-xl text-xs font-bold mono bg-amber-500/20 border border-amber-400/40 text-amber-300">
+              M: 0
+            </span>
+          </div>
+        </div>
+
+        <!-- Display Screen Well -->
+        <div class="display-well rounded-2xl p-4 flex flex-col justify-between min-h-[132px] relative group">
+          <!-- Top Bar inside Display: Copy Button & Expression Line -->
+          <div class="flex items-start justify-between gap-2">
+            <button id="copyResultBtn" type="button" title="Copy Result" class="shrink-0 px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-[11px] font-semibold text-slate-300 hover:text-white flex items-center gap-1 transition cursor-pointer">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+              <span>Copy</span>
+            </button>
+
+            <div id="expressionDisplay" class="mono text-right text-xs sm:text-sm text-slate-400 break-all min-h-[20px] flex-1">
+              0
+            </div>
+          </div>
+
+          <!-- Large Main Result -->
+          <div id="mainDisplay" class="mono text-right text-3xl sm:text-4xl font-extrabold text-white tracking-tight overflow-x-auto custom-scroll whitespace-nowrap py-1">
+            0
+          </div>
+
+          <!-- Live Instant Evaluation Preview -->
+          <div class="flex items-center justify-between border-t border-white/5 pt-1.5 mt-0.5">
+            <span class="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">Live Preview</span>
+            <span id="livePreviewDisplay" class="mono text-xs sm:text-sm font-semibold text-slate-400 truncate max-w-[75%]">
+              = 0
+            </span>
+          </div>
+        </div>
+
+        <!-- Memory Strip (MC, MR, M+, M-, MS) -->
+        <div class="grid grid-cols-5 gap-1.5">
+          <button data-mem="MC" class="mem-pill py-1.5 rounded-xl text-xs font-bold mono cursor-pointer">MC</button>
+          <button data-mem="MR" class="mem-pill py-1.5 rounded-xl text-xs font-bold mono cursor-pointer">MR</button>
+          <button data-mem="M+" class="mem-pill py-1.5 rounded-xl text-xs font-bold mono cursor-pointer">M+</button>
+          <button data-mem="M-" class="mem-pill py-1.5 rounded-xl text-xs font-bold mono cursor-pointer">M-</button>
+          <button data-mem="MS" class="mem-pill py-1.5 rounded-xl text-xs font-bold mono cursor-pointer">MS</button>
+        </div>
+
+        <!-- Scientific Keypad Drawer (Hidden in Standard mode) -->
+        <div id="scientificGrid" class="hidden grid-cols-5 gap-1.5 sm:gap-2">
+          <button data-action="func" data-val="sin(" class="calc-key key-sci py-2.5 mono">sin</button>
+          <button data-action="func" data-val="cos(" class="calc-key key-sci py-2.5 mono">cos</button>
+          <button data-action="func" data-val="tan(" class="calc-key key-sci py-2.5 mono">tan</button>
+          <button data-action="func" data-val="log(" class="calc-key key-sci py-2.5 mono">log</button>
+          <button data-action="func" data-val="ln(" class="calc-key key-sci py-2.5 mono">ln</button>
+
+          <button data-action="func" data-val="asin(" class="calc-key key-sci py-2.5 mono">sin⁻¹</button>
+          <button data-action="func" data-val="acos(" class="calc-key key-sci py-2.5 mono">cos⁻¹</button>
+          <button data-action="func" data-val="atan(" class="calc-key key-sci py-2.5 mono">tan⁻¹</button>
+          <button data-action="func" data-val="sqrt(" class="calc-key key-sci py-2.5 mono">√x</button>
+          <button data-action="func" data-val="cbrt(" class="calc-key key-sci py-2.5 mono">∛x</button>
+
+          <button data-action="postfix" data-val="^2" class="calc-key key-sci py-2.5 mono">x²</button>
+          <button data-action="postfix" data-val="^3" class="calc-key key-sci py-2.5 mono">x³</button>
+          <button data-action="op" data-val="^" class="calc-key key-sci py-2.5 mono">xʸ</button>
+          <button data-action="postfix" data-val="!" class="calc-key key-sci py-2.5 mono">n!</button>
+          <button data-action="func" data-val="abs(" class="calc-key key-sci py-2.5 mono">|x|</button>
+
+          <button data-action="const" data-val="π" class="calc-key key-sci py-2.5 mono">π</button>
+          <button data-action="const" data-val="e" class="calc-key key-sci py-2.5 mono">e</button>
+          <button data-action="inv" class="calc-key key-sci py-2.5 mono">1/x</button>
+          <button data-action="paren" data-val="(" class="calc-key key-sci py-2.5 mono">(</button>
+          <button data-action="paren" data-val=")" class="calc-key key-sci py-2.5 mono">)</button>
+        </div>
+
+        <!-- Standard Keypad Grid -->
+        <div class="grid grid-cols-4 gap-2 sm:gap-2.5">
+          <!-- Row 1 -->
+          <button data-action="clear" class="calc-key key-clear py-3.5 sm:py-4 text-sm sm:text-base font-bold">AC</button>
+          <button data-action="backspace" class="calc-key key-clear py-3.5 sm:py-4 text-sm sm:text-base font-bold" aria-label="Backspace">⌫</button>
+          <button data-action="op" data-val="%" class="calc-key key-op py-3.5 sm:py-4 text-base sm:text-lg">%</button>
+          <button data-action="op" data-val="÷" class="calc-key key-op py-3.5 sm:py-4 text-lg sm:text-xl">÷</button>
+
+          <!-- Row 2 -->
+          <button data-action="num" data-val="7" class="calc-key key-num py-3.5 sm:py-4 text-lg sm:text-xl mono">7</button>
+          <button data-action="num" data-val="8" class="calc-key key-num py-3.5 sm:py-4 text-lg sm:text-xl mono">8</button>
+          <button data-action="num" data-val="9" class="calc-key key-num py-3.5 sm:py-4 text-lg sm:text-xl mono">9</button>
+          <button data-action="op" data-val="×" class="calc-key key-op py-3.5 sm:py-4 text-lg sm:text-xl">×</button>
+
+          <!-- Row 3 -->
+          <button data-action="num" data-val="4" class="calc-key key-num py-3.5 sm:py-4 text-lg sm:text-xl mono">4</button>
+          <button data-action="num" data-val="5" class="calc-key key-num py-3.5 sm:py-4 text-lg sm:text-xl mono">5</button>
+          <button data-action="num" data-val="6" class="calc-key key-num py-3.5 sm:py-4 text-lg sm:text-xl mono">6</button>
+          <button data-action="op" data-val="-" class="calc-key key-op py-3.5 sm:py-4 text-lg sm:text-xl">−</button>
+
+          <!-- Row 4 -->
+          <button data-action="num" data-val="1" class="calc-key key-num py-3.5 sm:py-4 text-lg sm:text-xl mono">1</button>
+          <button data-action="num" data-val="2" class="calc-key key-num py-3.5 sm:py-4 text-lg sm:text-xl mono">2</button>
+          <button data-action="num" data-val="3" class="calc-key key-num py-3.5 sm:py-4 text-lg sm:text-xl mono">3</button>
+          <button data-action="op" data-val="+" class="calc-key key-op py-3.5 sm:py-4 text-lg sm:text-xl">+</button>
+
+          <!-- Row 5 -->
+          <button data-action="negate" class="calc-key key-num py-3.5 sm:py-4 text-base sm:text-lg mono">±</button>
+          <button data-action="num" data-val="0" class="calc-key key-num py-3.5 sm:py-4 text-lg sm:text-xl mono">0</button>
+          <button data-action="decimal" data-val="." class="calc-key key-num py-3.5 sm:py-4 text-lg sm:text-xl mono">.</button>
+          <button data-action="equals" class="calc-key key-eq py-3.5 sm:py-4 text-xl sm:text-2xl">=</button>
+        </div>
+      </div>
+
+      <!-- =========================================================
+           TAB 2: UNIT CONVERTER (LENGTH, WEIGHT, TEMPERATURE)
+           ========================================================= -->
+      <div id="tab-units" class="hidden flex-col gap-4 py-1">
+        <!-- Category Pills -->
+        <div class="grid grid-cols-3 gap-2">
+          <button data-unit-cat="length" class="unit-cat-btn py-2 px-3 rounded-xl text-xs font-bold accent-pill text-white shadow cursor-pointer">
+            📐 Length
+          </button>
+          <button data-unit-cat="weight" class="unit-cat-btn py-2 px-3 rounded-xl text-xs font-bold bg-white/5 border border-white/10 text-slate-300 hover:text-white cursor-pointer">
+            ⚖️ Weight
+          </button>
+          <button data-unit-cat="temp" class="unit-cat-btn py-2 px-3 rounded-xl text-xs font-bold bg-white/5 border border-white/10 text-slate-300 hover:text-white cursor-pointer">
+            🌡️ Temperature
+          </button>
+        </div>
+
+        <!-- From Box -->
+        <div class="display-well rounded-2xl p-4 flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-400">From</span>
+            <select id="unitFromSelect" class="bg-slate-900 border border-white/15 rounded-xl px-3 py-1.5 text-xs font-bold text-white focus:outline-none"></select>
+          </div>
+          <input id="unitFromInput" type="number" step="any" value="1" class="w-full bg-transparent mono text-2xl sm:text-3xl font-extrabold text-white focus:outline-none" />
+        </div>
+
+        <!-- Swap Button -->
+        <div class="flex justify-center -my-2 z-10">
+          <button id="swapUnitsBtn" type="button" title="Swap Units" class="w-10 h-10 rounded-full accent-pill text-white font-bold shadow-lg flex items-center justify-center hover:scale-105 active:scale-95 transition cursor-pointer">
+            ⇅
+          </button>
+        </div>
+
+        <!-- To Box -->
+        <div class="display-well rounded-2xl p-4 flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-400">To</span>
+            <select id="unitToSelect" class="bg-slate-900 border border-white/15 rounded-xl px-3 py-1.5 text-xs font-bold text-white focus:outline-none"></select>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <div id="unitToOutput" class="mono text-2xl sm:text-3xl font-extrabold text-white truncate">100</div>
+            <button id="copyUnitBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-white transition cursor-pointer">
+              Copy
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Reference Formula -->
+        <div id="unitFormulaHint" class="text-center text-xs text-slate-400 bg-white/5 border border-white/10 rounded-xl py-2.5 px-3 mono">
+          1 Meter = 100 Centimeters
+        </div>
+      </div>
+
+      <!-- =========================================================
+           TAB 3: GST & PERCENTAGE / DISCOUNT CALCULATOR
+           ========================================================= -->
+      <div id="tab-gst" class="hidden flex-col gap-4 py-1">
+        <!-- Amount Input -->
+        <div class="display-well rounded-2xl p-4 flex flex-col gap-1.5">
+          <label for="gstAmountInput" class="text-xs font-semibold text-slate-400">Original / Base Amount (₹ / $)</label>
+          <input id="gstAmountInput" type="number" min="0" step="any" value="1000" class="w-full bg-transparent mono text-2xl sm:text-3xl font-extrabold text-white focus:outline-none" />
+        </div>
+
+        <!-- GST Mode: Exclusive (+GST) vs Inclusive (-GST) -->
+        <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-slate-950/60 border border-white/10">
+          <button id="gstAddModeBtn" type="button" class="py-2 rounded-xl text-xs font-bold accent-pill text-white shadow cursor-pointer">
+            + Add GST (Exclusive)
+          </button>
+          <button id="gstRemoveModeBtn" type="button" class="py-2 rounded-xl text-xs font-bold text-slate-400 hover:text-white cursor-pointer">
+            − Remove GST (Inclusive)
+          </button>
+        </div>
+
+        <!-- GST Slab Selector -->
+        <div>
+          <span class="block text-xs font-semibold text-slate-400 mb-2">Select GST Slab</span>
+          <div class="grid grid-cols-5 gap-1.5">
+            <button data-slab="3" class="gst-slab-btn py-2 rounded-xl text-xs font-bold mono bg-white/5 border border-white/10 text-slate-300 hover:text-white cursor-pointer">3%</button>
+            <button data-slab="5" class="gst-slab-btn py-2 rounded-xl text-xs font-bold mono bg-white/5 border border-white/10 text-slate-300 hover:text-white cursor-pointer">5%</button>
+            <button data-slab="12" class="gst-slab-btn py-2 rounded-xl text-xs font-bold mono bg-white/5 border border-white/10 text-slate-300 hover:text-white cursor-pointer">12%</button>
+            <button data-slab="18" class="gst-slab-btn py-2 rounded-xl text-xs font-bold mono accent-pill text-white shadow cursor-pointer">18%</button>
+            <button data-slab="28" class="gst-slab-btn py-2 rounded-xl text-xs font-bold mono bg-white/5 border border-white/10 text-slate-300 hover:text-white cursor-pointer">28%</button>
+          </div>
+        </div>
+
+        <!-- Optional Discount Slider -->
+        <div class="bg-white/5 border border-white/10 rounded-2xl p-3.5 flex flex-col gap-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-semibold text-slate-300">Extra Discount %</span>
+            <span id="discountLabel" class="mono font-bold text-amber-300">0%</span>
+          </div>
+          <input id="discountSlider" type="range" min="0" max="90" value="0" class="w-full accent-emerald-400 cursor-pointer" />
+        </div>
+
+        <!-- Breakdown Result Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div class="display-well rounded-2xl p-3">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400">Net Price</div>
+            <div id="gstNetVal" class="mono text-sm sm:text-base font-bold text-white mt-0.5">1,000.00</div>
+          </div>
+          <div class="display-well rounded-2xl p-3">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400">CGST + SGST</div>
+            <div id="gstSplitVal" class="mono text-sm sm:text-base font-bold text-sky-300 mt-0.5">90 + 90</div>
+          </div>
+          <div class="display-well rounded-2xl p-3">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400">Total GST</div>
+            <div id="gstTaxVal" class="mono text-sm sm:text-base font-bold text-amber-300 mt-0.5">180.00</div>
+          </div>
+          <div class="display-well rounded-2xl p-3 border border-emerald-400/30">
+            <div class="text-[10px] uppercase tracking-wider text-emerald-300 font-bold">Final Total</div>
+            <div id="gstFinalVal" class="mono text-sm sm:text-base font-extrabold text-emerald-300 mt-0.5">1,180.00</div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Right Column: Calculation History Panel (5 columns on desktop, Slide-over Drawer on mobile) -->
+    <aside id="historyDrawer" class="fixed inset-0 z-40 bg-slate-950/80 backdrop-blur-md p-4 hidden lg:static lg:block lg:bg-transparent lg:backdrop-blur-none lg:p-0 lg:col-span-5">
+      <div class="glass-card rounded-3xl p-4 sm:p-5 h-full max-h-[85vh] lg:max-h-[640px] flex flex-col justify-between max-w-md mx-auto lg:max-w-none">
+
+        <!-- Drawer Header -->
+        <div class="flex items-center justify-between border-b border-white/10 pb-3 mb-3">
+          <div class="flex items-center gap-2">
+            <span class="text-base">🕒</span>
+            <h2 class="text-sm font-extrabold uppercase tracking-wider text-slate-200">Calculation Tape</h2>
+            <span id="historyCountBadge" class="mono text-[11px] font-bold px-2 py-0.5 rounded-full bg-white/10 text-slate-300">0</span>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button id="clearHistoryBtn" type="button" class="px-2.5 py-1 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/30 text-xs font-semibold text-rose-300 transition cursor-pointer">
+              Clear
+            </button>
+            <button id="closeHistoryMobileBtn" type="button" class="lg:hidden px-2.5 py-1 rounded-xl bg-white/10 text-xs font-bold text-white cursor-pointer">
+              ✕
+            </button>
+          </div>
+        </div>
+
+        <!-- History List -->
+        <div id="historyList" class="flex-1 overflow-y-auto custom-scroll space-y-2 pr-1">
+          <div class="text-center py-16 text-slate-500 text-xs">
+            <div class="text-2xl mb-2">✨</div>
+            Your calculations will appear here.<br />Tap any item to reuse it!
+          </div>
+        </div>
+
+        <!-- Keyboard Shortcut Legend -->
+        <div class="border-t border-white/10 pt-3 mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+          <span>⌨️ Full Keyboard Ready</span>
+          <span class="mono">Enter = • Backspace ⌫ • Esc AC</span>
+        </div>
+
+      </div>
+    </aside>
+
+  </main>
+
+  <script>
+    /**
+     * ============================================================================
+     * CHROMACALC — SAFE SCIENTIFIC PARSER, CONVERTER, GST & UI CONTROLLER
+     * ============================================================================
+     */
+
+    // --- 1. Web Audio Subtle Click Feedback ---
+    class ClickAudio {
+      constructor() {
+        this.enabled = true;
+        this.ctx = null;
+      }
+      play(pitch = 520, duration = 0.035) {
+        if (!this.enabled) return;
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (!this.ctx) return;
+          if (this.ctx.state === 'suspended') this.ctx.resume();
+
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(pitch, now);
+          osc.frequency.exponentialRampToValueAtTime(pitch * 0.65, now + duration);
+
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration);
+        } catch (e) {}
+      }
+    }
+
+    const audio = new ClickAudio();
+
+    // --- 2. Application State ---
+    const state = {
+      expression: '',
+      lastResult: '0',
+      justEvaluated: false,
+      isScientific: false,
+      angleMode: 'DEG', // 'DEG' | 'RAD'
+      memory: 0,
+      hasMemory: false,
+      history: [],
+      theme: 'aurora',
+      // Unit Converter State
+      unitCategory: 'length',
+      // GST State
+      gstMode: 'add', // 'add' | 'remove'
+      gstSlab: 18,
+      discount: 0
+    };
+
+    // --- 3. Safe Mathematical Expression Evaluator (No raw eval on untrusted strings) ---
+    function factorial(n) {
+      if (n < 0 || !Number.isInteger(n)) return NaN;
+      if (n > 170) return Infinity;
+      let res = 1;
+      for (let i = 2; i <= n; i++) res *= i;
+      return res;
+    }
+
+    function evaluateMathExpression(rawExpr, angleMode = 'DEG') {
+      if (!rawExpr || rawExpr.trim() === '') return 0;
+
+      let expr = rawExpr
+        .replace(/×/g, '*')
+        .replace(/÷/g, '/')
+        .replace(/−/g, '-')
+        .replace(/π/g, '(Math.PI)')
+        .replace(/\be\b/g, '(Math.E)');
+
+      // Auto-close unclosed parentheses for smooth live preview
+      const openParens = (expr.match(/\(/g) || []).length;
+      const closeParens = (expr.match(/\)/g) || []).length;
+      if (openParens > closeParens) {
+        expr += ')'.repeat(openParens - closeParens);
+      }
+
+      // Implicit multiplication: e.g., 2(3) -> 2*(3), (2)(3) -> (2)*(3), 2sin(30) -> 2*sin(30), 2(Math.PI) -> 2*(Math.PI)
+      expr = expr
+        .replace(/(\d|\))\s*\(/g, '$1*(')
+        .replace(/(\d|\))\s*(sin|cos|tan|asin|acos|atan|log|ln|sqrt|cbrt|abs)/g, '$1*$2');
+
+      // Handle postfix factorials: number! or (...)!
+      expr = expr.replace(/(\d+(?:\.\d+)?|\([^()]*\))!/g, 'fact($1)');
+
+      // Handle percentage: e.g., 50% -> (50/100)
+      expr = expr.replace(/(\d+(?:\.\d+)?|\([^()]*\))%/g, '($1/100)');
+
+      // Replace ^ with **
+      expr = expr.replace(/\^/g, '**');
+
+      // Map scientific functions safely
+      const toRad = (deg) => (deg * Math.PI) / 180;
+      const toDeg = (rad) => (rad * 180) / Math.PI;
+
+      const scope = {
+        sin: (x) => (angleMode === 'DEG' ? Math.sin(toRad(x)) : Math.sin(x)),
+        cos: (x) => (angleMode === 'DEG' ? Math.cos(toRad(x)) : Math.cos(x)),
+        tan: (x) => {
+          if (angleMode === 'DEG' && Math.abs(x % 180) === 90) return NaN;
+          return angleMode === 'DEG' ? Math.tan(toRad(x)) : Math.tan(x);
+        },
+        asin: (x) => (angleMode === 'DEG' ? toDeg(Math.asin(x)) : Math.asin(x)),
+        acos: (x) => (angleMode === 'DEG' ? toDeg(Math.acos(x)) : Math.acos(x)),
+        atan: (x) => (angleMode === 'DEG' ? toDeg(Math.atan(x)) : Math.atan(x)),
+        log: (x) => Math.log10(x),
+        ln: (x) => Math.log(x),
+        sqrt: (x) => Math.sqrt(x),
+        cbrt: (x) => Math.cbrt(x),
+        abs: (x) => Math.abs(x),
+        fact: (x) => factorial(x)
+      };
+
+      // Validate characters strictly before constructing Function
+      const sanitizedCheck = expr
+        .replace(/Math\.(PI|E)/g, '')
+        .replace(/\b(sin|cos|tan|asin|acos|atan|log|ln|sqrt|cbrt|abs|fact)\b/g, '');
+
+      if (/[^0-9+\-*/().\s]/.test(sanitizedCheck)) {
+        return null;
+      }
+
+      try {
+        const fn = new Function(
+          'scope',
+          `const { sin, cos, tan, asin, acos, atan, log, ln, sqrt, cbrt, abs, fact } = scope; return (${expr});`
+        );
+        const result = fn(scope);
+        if (typeof result !== 'number' || Number.isNaN(result)) return null;
+        if (!Number.isFinite(result)) return result > 0 ? 'Infinity' : '-Infinity';
+        // Clean floating point noise (e.g., sin(30) = 0.49999999999999994 -> 0.5)
+        const rounded = Math.round(result * 1e12) / 1e12;
+        return rounded;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function formatDisplayNumber(val) {
+      if (val === 'Error' || val === 'Infinity' || val === '-Infinity') return val;
+      const num = Number(val);
+      if (Number.isNaN(num)) return String(val);
+      if (Math.abs(num) >= 1e14 || (Math.abs(num) > 0 && Math.abs(num) < 1e-9)) {
+        return num.toExponential(6);
+      }
+      const parts = String(num).split('.');
+      parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      return parts.join('.');
+    }
+
+    // --- 4. Calculator Input Handlers ---
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0', 'translate-y-2');
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+      }, 2000);
+    }
+
+    function appendInput(token, type) {
+      audio.play(type === 'op' ? 440 : 560);
+
+      if (state.justEvaluated) {
+        if (type === 'num' || type === 'const' || type === 'func' || token === '(') {
+          state.expression = '';
+        } else if (type === 'op' || type === 'postfix') {
+          state.expression = String(state.lastResult === 'Error' ? '0' : state.lastResult);
+        }
+        state.justEvaluated = false;
+      }
+
+      // Prevent duplicate consecutive binary operators
+      const binaryOps = ['+', '-', '×', '÷', '^'];
+      if (type === 'op' && binaryOps.includes(token)) {
+        if (state.expression === '' && token !== '-') {
+          state.expression = '0' + token;
+          updateDisplay();
+          return;
+        }
+        const lastChar = state.expression.slice(-1);
+        if (binaryOps.includes(lastChar)) {
+          state.expression = state.expression.slice(0, -1) + token;
+          updateDisplay();
+          return;
+        }
+      }
+
+      state.expression += token;
+      updateDisplay();
+    }
+
+    function handleDecimal() {
+      audio.play(560);
+      if (state.justEvaluated) {
+        state.expression = '0.';
+        state.justEvaluated = false;
+        updateDisplay();
+        return;
+      }
+      // Check current trailing number segment for existing dot
+      const segments = state.expression.split(/[+\-×÷^()%]/);
+      const currentNum = segments[segments.length - 1];
+      if (currentNum.includes('.')) return;
+      state.expression += currentNum === '' ? '0.' : '.';
+      updateDisplay();
+    }
+
+    function handleClear() {
+      audio.play(340, 0.05);
+      state.expression = '';
+      state.lastResult = '0';
+      state.justEvaluated = false;
+      updateDisplay();
+    }
+
+    function handleBackspace() {
+      audio.play(390, 0.04);
+      if (state.justEvaluated) {
+        state.justEvaluated = false;
+      }
+      // Remove multi-char function tokens cleanly if at end
+      const funcs = ['asin(', 'acos(', 'atan(', 'sqrt(', 'cbrt(', 'sin(', 'cos(', 'tan(', 'log(', 'abs(', 'ln('];
+      for (const fn of funcs) {
+        if (state.expression.endsWith(fn)) {
+          state.expression = state.expression.slice(0, -fn.length);
+          updateDisplay();
+          return;
+        }
+      }
+      state.expression = state.expression.slice(0, -1);
+      updateDisplay();
+    }
+
+    function handleNegate() {
+      audio.play(480);
+      if (state.justEvaluated && state.lastResult !== 'Error') {
+        const val = Number(state.lastResult) * -1;
+        state.expression = String(val);
+        state.lastResult = String(val);
+        state.justEvaluated = false;
+        updateDisplay();
+        return;
+      }
+      if (!state.expression) {
+        state.expression = '-';
+      } else if (state.expression.startsWith('-')) {
+        state.expression = state.expression.slice(1);
+      } else {
+        state.expression = '-(' + state.expression + ')';
+      }
+      updateDisplay();
+    }
+
+    function handleInverse() {
+      audio.play(500);
+      const target = state.justEvaluated && state.lastResult !== 'Error'
+        ? state.lastResult
+        : (state.expression || '1');
+      state.expression = `1÷(${target})`;
+      state.justEvaluated = false;
+      updateDisplay();
+    }
+
+    function handleEquals() {
+      if (!state.expression) return;
+      audio.play(680, 0.06);
+
+      const evaluated = evaluateMathExpression(state.expression, state.angleMode);
+      if (evaluated === null) {
+        state.lastResult = 'Error';
+        document.getElementById('mainDisplay').textContent = 'Error';
+        document.getElementById('livePreviewDisplay').textContent = 'Invalid Expression';
+        return;
+      }
+
+      const rawResultStr = String(evaluated);
+      const formattedResult = formatDisplayNumber(evaluated);
+
+      addHistoryItem(state.expression, rawResultStr, formattedResult);
+
+      document.getElementById('expressionDisplay').textContent = state.expression + ' =';
+      document.getElementById('mainDisplay').textContent = formattedResult;
+      document.getElementById('livePreviewDisplay').textContent = '= ' + formattedResult;
+
+      state.lastResult = rawResultStr;
+      state.justEvaluated = true;
+    }
+
+    function updateDisplay() {
+      const exprEl = document.getElementById('expressionDisplay');
+      const mainEl = document.getElementById('mainDisplay');
+      const liveEl = document.getElementById('livePreviewDisplay');
+
+      exprEl.textContent = state.expression || '0';
+
+      const liveVal = evaluateMathExpression(state.expression, state.angleMode);
+      if (state.expression === '') {
+        mainEl.textContent = '0';
+        liveEl.textContent = '= 0';
+      } else if (liveVal !== null) {
+        const formatted = formatDisplayNumber(liveVal);
+        mainEl.textContent = state.expression;
+        liveEl.textContent = '= ' + formatted;
+      } else {
+        mainEl.textContent = state.expression;
+        liveEl.textContent = '...';
+      }
+    }
+
+    // --- 5. Memory Operations ---
+    function handleMemory(cmd) {
+      audio.play(500);
+      const currentVal = state.justEvaluated
+        ? Number(state.lastResult)
+        : Number(evaluateMathExpression(state.expression, state.angleMode) ?? 0);
+
+      if (cmd === 'MC') {
+        state.memory = 0;
+        state.hasMemory = false;
+        showToast('Memory Cleared');
+      } else if (cmd === 'MR') {
+        if (!state.hasMemory) return;
+        if (state.justEvaluated) {
+          state.expression = String(state.memory);
+          state.justEvaluated = false;
+        } else {
+          state.expression += String(state.memory);
+        }
+        updateDisplay();
+      } else if (cmd === 'MS') {
+        if (!Number.isNaN(currentVal)) {
+          state.memory = currentVal;
+          state.hasMemory = true;
+          showToast(`Saved ${formatDisplayNumber(state.memory)} to Memory`);
+        }
+      } else if (cmd === 'M+') {
+        if (!Number.isNaN(currentVal)) {
+          state.memory += currentVal;
+          state.hasMemory = true;
+          showToast(`Memory: ${formatDisplayNumber(state.memory)}`);
+        }
+      } else if (cmd === 'M-') {
+        if (!Number.isNaN(currentVal)) {
+          state.memory -= currentVal;
+          state.hasMemory = true;
+          showToast(`Memory: ${formatDisplayNumber(state.memory)}`);
+        }
+      }
+
+      const badge = document.getElementById('memoryBadge');
+      if (state.hasMemory) {
+        badge.classList.remove('hidden');
+        badge.textContent = `M: ${formatDisplayNumber(state.memory)}`;
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    // --- 6. Persistent Calculation History ---
+    function loadHistory() {
+      try {
+        const raw = localStorage.getItem('chromacalc_history_v1');
+        if (raw) state.history = JSON.parse(raw);
+      } catch (e) {}
+      renderHistory();
+    }
+
+    function saveHistory() {
+      try {
+        localStorage.setItem('chromacalc_history_v1', JSON.stringify(state.history.slice(0, 40)));
+      } catch (e) {}
+    }
+
+    function addHistoryItem(expression, rawResult, formattedResult) {
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      state.history.unshift({
+        id: Date.now(),
+        expression,
+        rawResult,
+        formattedResult,
+        time: timeStr
+      });
+      if (state.history.length > 40) state.history.pop();
+      saveHistory();
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const list = document.getElementById('historyList');
+      const countBadge = document.getElementById('historyCountBadge');
+      countBadge.textContent = state.history.length;
+
+      if (state.history.length === 0) {
+        list.innerHTML = `
+          <div class="text-center py-16 text-slate-500 text-xs">
+            <div class="text-2xl mb-2">✨</div>
+            Your calculations will appear here.<br />Tap any item to reuse it!
+          </div>`;
+        return;
+      }
+
+      list.innerHTML = state.history
+        .map(
+          (item) => `
+          <div data-reuse-res="${item.rawResult}" data-reuse-expr="${item.expression}" class="history-item p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 transition cursor-pointer group">
+            <div class="flex items-center justify-between text-[11px] text-slate-400 mb-1">
+              <span class="mono truncate max-w-[80%]">${item.expression}</span>
+              <span>${item.time}</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="mono text-base font-extrabold text-white group-hover:text-emerald-300 transition">= ${item.formattedResult}</span>
+              <span class="text-[10px] font-semibold text-slate-400 opacity-0 group-hover:opacity-100 transition">Tap to insert ↗</span>
+            </div>
+          </div>`
+        )
+        .join('');
+
+      list.querySelectorAll('.history-item').forEach((card) => {
+        card.addEventListener('click', () => {
+          audio.play(600);
+          const res = card.dataset.reuseRes;
+          if (state.justEvaluated || state.expression === '') {
+            state.expression = res;
+          } else {
+            state.expression += res;
+          }
+          state.justEvaluated = false;
+          updateDisplay();
+          // Close mobile drawer if open
+          document.getElementById('historyDrawer').classList.add('hidden');
+          showToast('Inserted result into calculator');
+        });
+      });
+    }
+
+    // --- 7. Unit Converter Engine ---
+    const UNIT_DATA = {
+      length: {
+        units: {
+          m: { name: 'Meters (m)', factor: 1 },
+          cm: { name: 'Centimeters (cm)', factor: 0.01 },
+          km: { name: 'Kilometers (km)', factor: 1000 },
+          mm: { name: 'Millimeters (mm)', factor: 0.001 },
+          in: { name: 'Inches (in)', factor: 0.0254 },
+          ft: { name: 'Feet (ft)', factor: 0.3048 },
+          mi: { name: 'Miles (mi)', factor: 1609.344 }
+        },
+        defaults: ['m', 'cm']
+      },
+      weight: {
+        units: {
+          kg: { name: 'Kilograms (kg)', factor: 1 },
+          g: { name: 'Grams (g)', factor: 0.001 },
+          mg: { name: 'Milligrams (mg)', factor: 0.000001 },
+          lb: { name: 'Pounds (lb)', factor: 0.45359237 },
+          oz: { name: 'Ounces (oz)', factor: 0.02834952 }
+        },
+        defaults: ['kg', 'lb']
+      },
+      temp: {
+        units: {
+          C: { name: 'Celsius (°C)' },
+          F: { name: 'Fahrenheit (°F)' },
+          K: { name: 'Kelvin (K)' }
+        },
+        defaults: ['C', 'F']
+      }
+    };
+
+    function populateUnitSelects(category) {
+      state.unitCategory = category;
+      const catObj = UNIT_DATA[category];
+      const fromSel = document.getElementById('unitFromSelect');
+      const toSel = document.getElementById('unitToSelect');
+
+      const optionsHtml = Object.entries(catObj.units)
+        .map(([key, info]) => `<option value="${key}">${info.name}</option>`)
+        .join('');
+
+      fromSel.innerHTML = optionsHtml;
+      toSel.innerHTML = optionsHtml;
+      fromSel.value = catObj.defaults[0];
+      toSel.value = catObj.defaults[1];
+
+      computeUnitConversion();
+    }
+
+    function computeUnitConversion() {
+      const val = parseFloat(document.getElementById('unitFromInput').value);
+      const fromKey = document.getElementById('unitFromSelect').value;
+      const toKey = document.getElementById('unitToSelect').value;
+      const outEl = document.getElementById('unitToOutput');
+      const hintEl = document.getElementById('unitFormulaHint');
+
+      if (Number.isNaN(val)) {
+        outEl.textContent = '0';
+        return;
+      }
+
+      let result = 0;
+      if (state.unitCategory === 'temp') {
+        let celsius = val;
+        if (fromKey === 'F') celsius = ((val - 32) * 5) / 9;
+        else if (fromKey === 'K') celsius = val - 273.15;
+
+        if (toKey === 'C') result = celsius;
+        else if (toKey === 'F') result = (celsius * 9) / 5 + 32;
+        else if (toKey === 'K') result = celsius + 273.15;
+
+        hintEl.textContent = `${val}°${fromKey} = ${(Math.round(result * 10000) / 10000)}°${toKey}`;
+      } else {
+        const units = UNIT_DATA[state.unitCategory].units;
+        const baseVal = val * units[fromKey].factor;
+        result = baseVal / units[toKey].factor;
+
+        const oneUnitRatio = units[fromKey].factor / units[toKey].factor;
+        hintEl.textContent = `1 ${fromKey} = ${Math.round(oneUnitRatio * 100000) / 100000} ${toKey}`;
+      }
+
+      const cleanRes = Math.round(result * 1e8) / 1e8;
+      outEl.textContent = formatDisplayNumber(cleanRes);
+    }
+
+    // --- 8. GST & Discount Calculator Engine ---
+    function computeGst() {
+      const rawAmount = parseFloat(document.getElementById('gstAmountInput').value) || 0;
+      const discountedAmount = rawAmount * (1 - state.discount / 100);
+      const rate = state.gstSlab / 100;
+
+      let net = 0;
+      let tax = 0;
+      let finalTotal = 0;
+
+      if (state.gstMode === 'add') {
+        net = discountedAmount;
+        tax = net * rate;
+        finalTotal = net + tax;
+      } else {
+        finalTotal = discountedAmount;
+        net = finalTotal / (1 + rate);
+        tax = finalTotal - net;
+      }
+
+      const halfTax = tax / 2;
+
+      document.getElementById('gstNetVal').textContent = formatDisplayNumber(net.toFixed(2));
+      document.getElementById('gstSplitVal').textContent = `${halfTax.toFixed(2)} + ${halfTax.toFixed(2)}`;
+      document.getElementById('gstTaxVal').textContent = formatDisplayNumber(tax.toFixed(2));
+      document.getElementById('gstFinalVal').textContent = formatDisplayNumber(finalTotal.toFixed(2));
+    }
+
+    // --- 9. Event Listeners & Keyboard Support ---
+    document.addEventListener('DOMContentLoaded', () => {
+      loadHistory();
+      populateUnitSelects('length');
+      computeGst();
+
+      // Theme Switcher
+      document.querySelectorAll('.theme-dot').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          audio.play(620);
+          const theme = btn.dataset.setTheme;
+          document.body.setAttribute('data-theme', theme);
+          document.querySelectorAll('.theme-dot').forEach((d) => {
+            d.classList.remove('ring-2', 'ring-white', 'scale-110');
+            d.classList.add('opacity-75');
+          });
+          btn.classList.add('ring-2', 'ring-white', 'scale-110');
+          btn.classList.remove('opacity-75');
+        });
+      });
+
+      // Sound Toggle
+      document.getElementById('soundBtn').addEventListener('click', () => {
+        audio.enabled = !audio.enabled;
+        document.getElementById('soundIcon').textContent = audio.enabled ? '🔊' : '🔇';
+        document.getElementById('soundLabel').textContent = audio.enabled ? 'Sound' : 'Muted';
+        if (audio.enabled) audio.play(650);
+      });
+
+      // Main Navigation Tabs
+      document.querySelectorAll('.main-tab').forEach((tabBtn) => {
+        tabBtn.addEventListener('click', () => {
+          audio.play(540);
+          const target = tabBtn.dataset.tab;
+          document.querySelectorAll('.main-tab').forEach((b) => {
+            b.className = 'main-tab py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition cursor-pointer flex items-center justify-center gap-1.5';
+          });
+          tabBtn.className = 'main-tab py-2 px-3 rounded-xl text-xs sm:text-sm font-bold text-white accent-pill shadow transition cursor-pointer flex items-center justify-center gap-1.5';
+
+          ['calc', 'units', 'gst'].forEach((id) => {
+            const el = document.getElementById(`tab-${id}`);
+            if (id === target) {
+              el.classList.remove('hidden');
+              el.classList.add('flex');
+            } else {
+              el.classList.add('hidden');
+              el.classList.remove('flex');
+            }
+          });
+        });
+      });
+
+      // Standard vs Scientific Mode
+      const modeStdBtn = document.getElementById('modeStdBtn');
+      const modeSciBtn = document.getElementById('modeSciBtn');
+      const scientificGrid = document.getElementById('scientificGrid');
+
+      modeStdBtn.addEventListener('click', () => {
+        audio.play(500);
+        state.isScientific = false;
+        modeStdBtn.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-white/15 text-white transition cursor-pointer';
+        modeSciBtn.className = 'px-3 py-1 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition cursor-pointer';
+        scientificGrid.classList.add('hidden');
+        scientificGrid.classList.remove('grid');
+      });
+
+      modeSciBtn.addEventListener('click', () => {
+        audio.play(580);
+        state.isScientific = true;
+        modeSciBtn.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-white/15 text-white transition cursor-pointer';
+        modeStdBtn.className = 'px-3 py-1 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition cursor-pointer';
+        scientificGrid.classList.remove('hidden');
+        scientificGrid.classList.add('grid');
+      });
+
+      // DEG / RAD Toggle
+      const angleToggleBtn = document.getElementById('angleToggleBtn');
+      angleToggleBtn.addEventListener('click', () => {
+        audio.play(550);
+        state.angleMode = state.angleMode === 'DEG' ? 'RAD' : 'DEG';
+        angleToggleBtn.textContent = state.angleMode;
+        updateDisplay();
+      });
+
+      // Copy Result Button
+      document.getElementById('copyResultBtn').addEventListener('click', () => {
+        const textToCopy = document.getElementById('mainDisplay').textContent.replace(/,/g, '');
+        const tempInput = document.createElement('textarea');
+        tempInput.value = textToCopy;
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempInput);
+        audio.play(660);
+        showToast(`Copied: ${textToCopy}`);
+      });
+
+      // Memory Buttons
+      document.querySelectorAll('[data-mem]').forEach((btn) => {
+        btn.addEventListener('click', () => handleMemory(btn.dataset.mem));
+      });
+
+      // Calculator Keys
+      document.querySelectorAll('.calc-key').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const action = btn.dataset.action;
+          const val = btn.dataset.val;
+          if (action === 'num' || action === 'op' || action === 'func' || action === 'const' || action === 'paren' || action === 'postfix') {
+            appendInput(val, action);
+          } else if (action === 'decimal') {
+            handleDecimal();
+          } else if (action === 'clear') {
+            handleClear();
+          } else if (action === 'backspace') {
+            handleBackspace();
+          } else if (action === 'negate') {
+            handleNegate();
+          } else if (action === 'inv') {
+            handleInverse();
+          } else if (action === 'equals') {
+            handleEquals();
+          }
+        });
+      });
+
+      // History Controls & Mobile Drawer
+      document.getElementById('clearHistoryBtn').addEventListener('click', () => {
+        audio.play(360);
+        state.history = [];
+        saveHistory();
+        renderHistory();
+        showToast('History cleared');
+      });
+
+      document.getElementById('mobileHistoryBtn').addEventListener('click', () => {
+        document.getElementById('historyDrawer').classList.remove('hidden');
+      });
+
+      document.getElementById('closeHistoryMobileBtn').addEventListener('click', () => {
+        document.getElementById('historyDrawer').classList.add('hidden');
+      });
+
+      // Unit Converter Listeners
+      document.querySelectorAll('.unit-cat-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          audio.play(540);
+          document.querySelectorAll('.unit-cat-btn').forEach((b) => {
+            b.className = 'unit-cat-btn py-2 px-3 rounded-xl text-xs font-bold bg-white/5 border border-white/10 text-slate-300 hover:text-white cursor-pointer';
+          });
+          btn.className = 'unit-cat-btn py-2 px-3 rounded-xl text-xs font-bold accent-pill text-white shadow cursor-pointer';
+          populateUnitSelects(btn.dataset.unitCat);
+        });
+      });
+
+      document.getElementById('unitFromInput').addEventListener('input', computeUnitConversion);
+      document.getElementById('unitFromSelect').addEventListener('change', computeUnitConversion);
+      document.getElementById('unitToSelect').addEventListener('change', computeUnitConversion);
+
+      document.getElementById('swapUnitsBtn').addEventListener('click', () => {
+        audio.play(600);
+        const fromSel = document.getElementById('unitFromSelect');
+        const toSel = document.getElementById('unitToSelect');
+        const tmp = fromSel.value;
+        fromSel.value = toSel.value;
+        toSel.value = tmp;
+        computeUnitConversion();
+      });
+
+      document.getElementById('copyUnitBtn').addEventListener('click', () => {
+        const val = document.getElementById('unitToOutput').textContent.replace(/,/g, '');
+        const tempInput = document.createElement('textarea');
+        tempInput.value = val;
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempInput);
+        showToast(`Copied: ${val}`);
+      });
+
+      // GST & Discount Listeners
+      document.getElementById('gstAmountInput').addEventListener('input', computeGst);
+
+      const gstAddModeBtn = document.getElementById('gstAddModeBtn');
+      const gstRemoveModeBtn = document.getElementById('gstRemoveModeBtn');
+
+      gstAddModeBtn.addEventListener('click', () => {
+        audio.play(540);
+        state.gstMode = 'add';
+        gstAddModeBtn.className = 'py-2 rounded-xl text-xs font-bold accent-pill text-white shadow cursor-pointer';
+        gstRemoveModeBtn.className = 'py-2 rounded-xl text-xs font-bold text-slate-400 hover:text-white cursor-pointer';
+        computeGst();
+      });
+
+      gstRemoveModeBtn.addEventListener('click', () => {
+        audio.play(540);
+        state.gstMode = 'remove';
+        gstRemoveModeBtn.className = 'py-2 rounded-xl text-xs font-bold accent-pill text-white shadow cursor-pointer';
+        gstAddModeBtn.className = 'py-2 rounded-xl text-xs font-bold text-slate-400 hover:text-white cursor-pointer';
+        computeGst();
+      });
+
+      document.querySelectorAll('.gst-slab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          audio.play(560);
+          state.gstSlab = Number(btn.dataset.slab);
+          document.querySelectorAll('.gst-slab-btn').forEach((b) => {
+            b.className = 'gst-slab-btn py-2 rounded-xl text-xs font-bold mono bg-white/5 border border-white/10 text-slate-300 hover:text-white cursor-pointer';
+          });
+          btn.className = 'gst-slab-btn py-2 rounded-xl text-xs font-bold mono accent-pill text-white shadow cursor-pointer';
+          computeGst();
+        });
+      });
+
+      document.getElementById('discountSlider').addEventListener('input', (e) => {
+        state.discount = Number(e.target.value);
+        document.getElementById('discountLabel').textContent = `${state.discount}%`;
+        computeGst();
+      });
+
+      // Physical Keyboard Support (Active on Calculator Tab)
+      window.addEventListener('keydown', (e) => {
+        // Ignore if typing inside Unit or GST input fields
+        if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+        if (document.getElementById('tab-calc').classList.contains('hidden')) return;
+
+        const key = e.key;
+        if (/^[0-9]$/.test(key)) {
+          e.preventDefault();
+          appendInput(key, 'num');
+        } else if (key === '.') {
+          e.preventDefault();
+          handleDecimal();
+        } else if (key === '+') {
+          e.preventDefault();
+          appendInput('+', 'op');
+        } else if (key === '-') {
+          e.preventDefault();
+          appendInput('-', 'op');
+        } else if (key === '*') {
+          e.preventDefault();
+          appendInput('×', 'op');
+        } else if (key === '/') {
+          e.preventDefault();
+          appendInput('÷', 'op');
+        } else if (key === '%') {
+          e.preventDefault();
+          appendInput('%', 'op');
+        } else if (key === '^') {
+          e.preventDefault();
+          appendInput('^', 'op');
+        } else if (key === '(' || key === ')') {
+          e.preventDefault();
+          appendInput(key, 'paren');
+        } else if (key === 'Enter' || key === '=') {
+          e.preventDefault();
+          handleEquals();
+        } else if (key === 'Backspace') {
+          e.preventDefault();
+          handleBackspace();
+        } else if (key === 'Escape') {
+          e.preventDefault();
+          handleClear();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
+```
